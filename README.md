@@ -1,33 +1,40 @@
 # SportMatch Android
 
-Ứng dụng đặt sân và kết nối người chơi thể thao tại TP.HCM. Bản đầu dùng Java, XML Views và dữ liệu mẫu để cả nhóm hoàn thiện giao diện, điều hướng và luồng sử dụng trước khi chọn cách kết nối dữ liệu.
+Ứng dụng di động Android hỗ trợ tìm kiếm, đặt sân thể thao và kết nối người chơi tại TP.HCM (môn bóng đá mini và cầu lông), xây dựng bằng Java, XML Views, Material Components 3 và Gradle.
 
-Hai môn của bản đầu: **bóng đá mini** và **cầu lông**.
+## Chức năng chính
 
-## Chạy project
+1. **Tìm & Đặt sân**
+   - Tìm kiếm địa điểm theo tên, khu vực và lọc qua Bottom Sheet theo môn thể thao, khu vực, ngày đặt.
+   - Xem thông tin chi tiết địa điểm, chọn sân con, ngày và khung giờ còn trống (tự động khóa các khung giờ đã đặt và gợi ý đổi ngày khi hết giờ trống).
+   - Xác nhận đặt sân kèm tùy chọn chuyển nhanh sang đăng bài tìm đồng đội hoặc người đá phụ ngay sau khi đặt.
+   - Quản lý lịch đặt theo 3 nhóm trạng thái: **Sắp tới**, **Đang diễn ra**, **Đã kết thúc**; xem chi tiết và hủy lịch sắp tới để giải phóng khung giờ.
 
-1. Mở thư mục này bằng Android Studio.
-2. Đợi Gradle đồng bộ xong. Nếu Studio yêu cầu Gradle JDK, chọn JDK đi kèm Android Studio.
-3. Chọn Android Emulator và bấm **Run app**.
+2. **Tài khoản & Hồ sơ**
+   - Đăng ký, đăng nhập, khôi phục mật khẩu và cập nhật thông tin hồ sơ cá nhân.
+   - Gắn dữ liệu lịch đặt và bài đăng theo tài khoản đang đăng nhập (lưu trữ cục bộ qua `SharedPreferences`).
 
-Đã tích hợp phần sân/đặt sân, tài khoản/hồ sơ và tìm người vào cùng ứng dụng. Phần đặt sân có 6 màn, lọc sân, chọn sân con/giờ, lưu lịch theo người dùng và xem lại lịch. Thanh toán hiện hỗ trợ ghi nhận phương thức **Thanh toán tại sân**, trạng thái **Chưa thanh toán**; chưa xử lý giao dịch thật.
+3. **Tìm người chơi & Ghép trận**
+   - Xem danh sách bài đăng tìm người chơi, lọc theo nhu cầu và xem chi tiết bài đăng.
+   - Tạo bài đăng mới hoặc nhận sẵn thông tin môn, địa điểm, khung giờ, số người và ghi chú từ lịch vừa đặt.
 
-Xem [hướng dẫn thử luồng sân](docs/UI_HANDOVER_GUIDE.md) và [hướng dẫn nhận bản chung](docs/05-ban-giao-ban-chung.md).
+## Yêu cầu môi trường & Cài đặt
 
-## Phạm vi của bản hiện tại
+- **Android Studio** (khuyến nghị phiên bản mới hỗ trợ SDK 37, sử dụng JDK đi kèm Android Studio / JDK 17).
+- **Android SDK**: `compileSdk 37`, `targetSdk 37`, `minSdk 24` (`sourceCompatibility` / `targetCompatibility`: Java 11).
+- **Package**: `com.sportmatch.app`.
 
-- Dữ liệu sân là hư cấu; ảnh sân được tạo để minh họa. Giao diện đã bỏ các nhãn thử nghiệm để gọn hơn, nhưng dữ liệu vẫn là dữ liệu phục vụ học tập.
-- Lịch, tài khoản và bài tìm người lưu trên thiết bị. Chưa đồng bộ giữa các điện thoại hoặc gửi lịch tới chủ sân.
-- “Đã lưu” chỉ xác nhận lưu trong app. Chống trùng giờ hiện áp dụng trên một thiết bị, chưa xử lý đặt đồng thời qua server.
-- Tài khoản và khôi phục mật khẩu hiện là luồng cục bộ, chưa có xác minh email/OTP hay phân quyền tại server. Không dùng thông tin hoặc mật khẩu thật để thử.
-- Chưa có đặt cọc, thanh toán online hoặc xác nhận đã thu tiền (hỗ trợ hủy lịch sắp tới ngay trên thiết bị).
+### Hướng dẫn chạy ứng dụng
 
-## Làm việc nhóm
+1. Mở thư mục dự án bằng **Android Studio**.
+2. Chờ **Gradle Sync** hoàn tất (nếu được hỏi Gradle JDK, chọn JBR/JDK đi kèm Android Studio).
+3. Khởi động **Android Emulator** (API 24 trở lên) hoặc kết nối thiết bị Android qua USB Debugging, sau đó bấm **Run app**.
 
-- `main` là bản chung đã kiểm tra. Mỗi việc làm trên một branch riêng.
-- Trước khi làm việc mới: lưu việc đang dở, chuyển về `main`, lấy code mới, rồi tạo branch từ `main`.
-- Trước Pull Request: chạy app trên emulator, ghi phần đã làm, cách kiểm tra và lỗi còn tồn tại.
-- Chỉ ghép Pull Request vào `main` sau khi nhóm xem và kiểm tra.
-- Báo nhóm trước khi sửa file dùng chung hoặc thêm thư viện. Không commit mật khẩu, API key, keystore, `local.properties` hay dữ liệu cá nhân thật.
+## Kiểm thử
 
-Website SportMatch cũ là tài liệu tham khảo nghiệp vụ; source Android được phát triển riêng trong repo này.
+Chạy unit test và instrumentation test bằng Gradle Wrapper tại thư mục gốc dự án:
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+.\gradlew.bat connectedDebugAndroidTest
+```
