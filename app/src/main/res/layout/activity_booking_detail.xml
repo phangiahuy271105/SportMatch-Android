@@ -546,6 +546,23 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Nút nối sang Tìm người: đăng bài tìm đồng đội / người đá phụ từ lịch này -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_find_players_for_booking"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/btn_find_players_for_booking"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_matches"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
+
         </LinearLayout>
 
     </ScrollView>

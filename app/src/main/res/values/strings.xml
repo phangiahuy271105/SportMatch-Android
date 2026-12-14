@@ -169,6 +169,12 @@
     <string name="cancel_booking_keep">Giữ lịch</string>
     <string name="cancel_booking_success">Đã hủy lịch đặt và mở lại khung giờ trống</string>
     <string name="cancel_booking_failed">Không thể hủy lịch này (lịch đã bắt đầu hoặc đã hủy)</string>
+    <string name="btn_find_players_for_booking">Tìm đồng đội / người đá phụ</string>
+    <string name="find_players_dialog_title">Đăng bài tìm người cho lịch này</string>
+    <string name="find_players_option_teammate">Tìm đồng đội ghép kèo</string>
+    <string name="find_players_option_substitute">Tìm người đá phụ / đánh phụ</string>
+    <string name="find_players_desc_teammate">Đã đặt sẵn sân (mã %1$s). Cần tìm thêm đồng đội ghép kèo giao lưu!</string>
+    <string name="find_players_desc_substitute">Đã đặt sẵn sân (mã %1$s). Thiếu người, cần tìm thêm người đá phụ / đánh phụ cho đủ đội!</string>
 
 
     <!-- Giữ chỗ cho các tab khác -->

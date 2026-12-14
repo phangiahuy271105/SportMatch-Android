@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inspector.WindowInspector;
 import android.widget.DatePicker;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,6 +20,8 @@ import com.sportmatch.app.data.BookingStore;
 import com.sportmatch.app.data.BookingTime;
 import com.sportmatch.app.data.CurrentUser;
 import com.sportmatch.app.model.Booking;
+import com.sportmatch.app.model.User;
+import com.sportmatch.app.utils.SharedPrefManager;
 
 import org.junit.After;
 import org.junit.Before;
@@ -146,6 +149,7 @@ public class BookingFlowTest {
                 TextView status = activity.findViewById(R.id.tv_booking_detail_status);
                 assertEquals(activity.getString(R.string.booking_status_ongoing), status.getText().toString());
                 assertEquals(View.GONE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+                assertEquals(View.GONE, activity.findViewById(R.id.btn_find_players_for_booking).getVisibility());
             });
         }
     }
@@ -159,6 +163,7 @@ public class BookingFlowTest {
         try (ActivityScenario<BookingDetailActivity> scenario = ActivityScenario.launch(detail)) {
             scenario.onActivity(activity -> {
                 assertEquals(View.VISIBLE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.btn_find_players_for_booking).getVisibility());
                 activity.findViewById(R.id.btn_cancel_booking).performClick();
             });
             scenario.onActivity(activity -> {
@@ -178,6 +183,7 @@ public class BookingFlowTest {
                 TextView status = activity.findViewById(R.id.tv_booking_detail_status);
                 assertEquals(activity.getString(R.string.booking_status_cancelled), status.getText().toString());
                 assertEquals(View.GONE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+                assertEquals(View.GONE, activity.findViewById(R.id.btn_find_players_for_booking).getVisibility());
             });
         }
 
@@ -193,6 +199,43 @@ public class BookingFlowTest {
                 activity.findViewById(R.id.tab_past).performClick();
                 assertEquals(1, list.getAdapter().getItemCount());
             });
+        }
+    }
+
+    @Test
+    public void createPostPrefillsFromBookingIntent() {
+        SharedPreferences authPref = context.getSharedPreferences("sportmatch_pref", Context.MODE_PRIVATE);
+        String originalEmail = authPref.getString("current_email", null);
+        String testEmail = "test_bridge@sportmatch.vn";
+        SharedPrefManager.getInstance(context).setCurrentUser(
+                new User("u_test_bridge", testEmail, "Phan Gia Huy", "0912345678", "Bóng đá mini", "Nam"));
+        try {
+            Intent intent = new Intent(context, CreatePostActivity.class)
+                    .putExtra(CreatePostActivity.EXTRA_SPORT, "Bóng đá mini")
+                    .putExtra(CreatePostActivity.EXTRA_LOCATION, "Sân bóng Bình Thạnh – Sân số 1")
+                    .putExtra(CreatePostActivity.EXTRA_TIME, "18:00 – 19:00 | 01/02/2099")
+                    .putExtra(CreatePostActivity.EXTRA_MAX_PLAYERS, "2")
+                    .putExtra(CreatePostActivity.EXTRA_PHONE, "0912345678")
+                    .putExtra(CreatePostActivity.EXTRA_DESCRIPTION, "Cần tìm người đá phụ");
+            try (ActivityScenario<CreatePostActivity> scenario = ActivityScenario.launch(intent)) {
+                scenario.onActivity(activity -> {
+                    assertEquals("Bóng đá mini", ((EditText) activity.findViewById(R.id.edtSport)).getText().toString());
+                    assertEquals("Sân bóng Bình Thạnh – Sân số 1", ((EditText) activity.findViewById(R.id.edtLocation)).getText().toString());
+                    assertEquals("18:00 – 19:00 | 01/02/2099", ((EditText) activity.findViewById(R.id.edtTime)).getText().toString());
+                    assertEquals("2", ((EditText) activity.findViewById(R.id.edtMaxPlayers)).getText().toString());
+                    assertEquals("0912345678", ((EditText) activity.findViewById(R.id.edtPhone)).getText().toString());
+                    assertEquals("Cần tìm người đá phụ", ((EditText) activity.findViewById(R.id.edtDescription)).getText().toString());
+                });
+            }
+        } finally {
+            SharedPreferences.Editor editor = authPref.edit();
+            String prefix = "user_" + testEmail + "_";
+            for (String suffix : new String[]{"id", "email", "password", "fullName", "phoneNumber", "favoriteSport", "gender"}) {
+                editor.remove(prefix + suffix);
+            }
+            if (originalEmail == null) editor.remove("current_email");
+            else editor.putString("current_email", originalEmail);
+            editor.commit();
         }
     }
 

@@ -19,6 +19,13 @@ import com.sportmatch.app.utils.ValidationUtils;
 
 /** Tạo bài tìm người mới hoặc sửa bài của chính mình. */
 public class CreatePostActivity extends AppCompatActivity {
+    public static final String EXTRA_SPORT = "EXTRA_SPORT";
+    public static final String EXTRA_LOCATION = "EXTRA_LOCATION";
+    public static final String EXTRA_TIME = "EXTRA_TIME";
+    public static final String EXTRA_MAX_PLAYERS = "EXTRA_MAX_PLAYERS";
+    public static final String EXTRA_PHONE = "EXTRA_PHONE";
+    public static final String EXTRA_DESCRIPTION = "EXTRA_DESCRIPTION";
+
     private EditText edtSport, edtLocation, edtTime, edtMaxPlayers, edtPhone, edtDescription;
     private Button btnSubmitPost;
     private String postId;
@@ -65,8 +72,26 @@ public class CreatePostActivity extends AppCompatActivity {
             edtMaxPlayers.setText(String.valueOf(post.getMaxPlayers()));
             edtPhone.setText(post.getPhoneNumber());
             edtDescription.setText(post.getDescription());
+        } else {
+            prefillFromIntent();
         }
         btnSubmitPost.setOnClickListener(v -> savePost());
+    }
+
+    private void prefillFromIntent() {
+        Intent intent = getIntent();
+        setIfPresent(edtSport, intent.getStringExtra(EXTRA_SPORT));
+        setIfPresent(edtLocation, intent.getStringExtra(EXTRA_LOCATION));
+        setIfPresent(edtTime, intent.getStringExtra(EXTRA_TIME));
+        setIfPresent(edtMaxPlayers, intent.getStringExtra(EXTRA_MAX_PLAYERS));
+        setIfPresent(edtPhone, intent.getStringExtra(EXTRA_PHONE));
+        setIfPresent(edtDescription, intent.getStringExtra(EXTRA_DESCRIPTION));
+    }
+
+    private void setIfPresent(EditText field, String value) {
+        if (value != null && !value.trim().isEmpty()) {
+            field.setText(value);
+        }
     }
 
     private void savePost() {

@@ -26,6 +26,8 @@ import com.sportmatch.app.model.Venue;
 public class BookingDetailActivity extends AppCompatActivity {
     private BookingStore store;
     private Booking booking;
+    private Court court;
+    private Venue venue;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,8 +39,8 @@ public class BookingDetailActivity extends AppCompatActivity {
         store = new BookingStore(this);
         booking = store.getBooking(getIntent().getStringExtra("BOOKING_ID"),
                 CurrentUser.getId(this));
-        Court court = booking == null ? null : SampleData.getCourtById(booking.getCourtId());
-        Venue venue = court == null ? null : SampleData.getVenueById(court.getVenueId());
+        court = booking == null ? null : SampleData.getCourtById(booking.getCourtId());
+        venue = court == null ? null : SampleData.getVenueById(court.getVenueId());
         if (booking == null || court == null || venue == null) {
             Toast.makeText(this, "Không tìm thấy lịch đặt", Toast.LENGTH_SHORT).show();
             finish();
@@ -77,6 +79,8 @@ public class BookingDetailActivity extends AppCompatActivity {
 
         // Các sân là dữ liệu hư cấu nên không có số điện thoại để gọi.
         findViewById(R.id.btn_contact_venue).setVisibility(View.GONE);
+        findViewById(R.id.btn_find_players_for_booking).setOnClickListener(
+                v -> showFindPlayersChooser());
         findViewById(R.id.btn_cancel_booking).setOnClickListener(v -> confirmCancelBooking());
         findViewById(R.id.btn_back_to_home).setOnClickListener(v -> {
             Intent intent = new Intent(this, MainActivity.class);
@@ -120,6 +124,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         TextView bannerTitle = findViewById(R.id.tv_detail_status_banner_title);
         ImageView bannerIcon = findViewById(R.id.iv_detail_status_icon);
         View cancelButton = findViewById(R.id.btn_cancel_booking);
+        View findPlayersButton = findViewById(R.id.btn_find_players_for_booking);
 
         if (cancelled) {
             status.setText(R.string.booking_status_cancelled);
@@ -130,6 +135,7 @@ public class BookingDetailActivity extends AppCompatActivity {
             ImageViewCompat.setImageTintList(bannerIcon,
                     ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sportmatch_error)));
             cancelButton.setVisibility(View.GONE);
+            findPlayersButton.setVisibility(View.GONE);
             return;
         }
 
@@ -150,6 +156,43 @@ public class BookingDetailActivity extends AppCompatActivity {
                 : phase == BookingTime.ONGOING ? R.string.booking_detail_ongoing_title
                 : R.string.booking_detail_status_banner_title);
         bannerTitle.setTextColor(ContextCompat.getColor(this, R.color.sportmatch_accent));
-        cancelButton.setVisibility(phase == BookingTime.UPCOMING ? View.VISIBLE : View.GONE);
+        boolean upcoming = phase == BookingTime.UPCOMING;
+        cancelButton.setVisibility(upcoming ? View.VISIBLE : View.GONE);
+        findPlayersButton.setVisibility(upcoming ? View.VISIBLE : View.GONE);
+    }
+
+    private void showFindPlayersChooser() {
+        if (booking == null || court == null || venue == null) return;
+        CharSequence[] options = {
+                getString(R.string.find_players_option_teammate),
+                getString(R.string.find_players_option_substitute)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.find_players_dialog_title)
+                .setItems(options, (dialog, which) -> openCreatePost(which == 1))
+                .show();
+    }
+
+    private void openCreatePost(boolean substitute) {
+        boolean badminton = SampleData.SPORT_BADMINTON.equals(court.getSportId());
+        String sport = getString(badminton ? R.string.sport_badminton : R.string.sport_football);
+        String location = venue.getName() + " – " + court.getName() + ", " + venue.getAddress();
+        String time = BookingTime.displaySlot(booking.getStartHour())
+                + " | " + BookingTime.displayDate(booking.getPlayDate());
+        String maxPlayers = substitute ? "2"
+                : badminton ? "4"
+                : court.getName().contains("7") ? "7" : "5";
+        String description = getString(substitute
+                ? R.string.find_players_desc_substitute
+                : R.string.find_players_desc_teammate, booking.getId());
+
+        Intent intent = new Intent(this, CreatePostActivity.class);
+        intent.putExtra(CreatePostActivity.EXTRA_SPORT, sport);
+        intent.putExtra(CreatePostActivity.EXTRA_LOCATION, location);
+        intent.putExtra(CreatePostActivity.EXTRA_TIME, time);
+        intent.putExtra(CreatePostActivity.EXTRA_MAX_PLAYERS, maxPlayers);
+        intent.putExtra(CreatePostActivity.EXTRA_PHONE, booking.getCustomerPhone());
+        intent.putExtra(CreatePostActivity.EXTRA_DESCRIPTION, description);
+        startActivity(intent);
     }
 }
