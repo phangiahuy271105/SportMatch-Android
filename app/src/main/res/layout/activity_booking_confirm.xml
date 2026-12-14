@@ -375,6 +375,7 @@
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:hint="Nhập họ và tên của bạn"
+                        android:imeOptions="actionNext"
                         android:inputType="textPersonName"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
@@ -398,6 +399,7 @@
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:hint="Nhập số điện thoại liên hệ"
+                        android:imeOptions="actionNext"
                         android:inputType="phone"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
@@ -420,11 +422,12 @@
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:hint="Ví dụ: Mang thêm áo bib hoặc vợt dự phòng"
+                        android:imeOptions="actionDone"
                         android:inputType="textCapSentences|textMultiLine"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:textColor="@color/sportmatch_text_primary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

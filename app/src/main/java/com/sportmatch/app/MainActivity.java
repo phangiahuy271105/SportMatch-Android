@@ -6,7 +6,8 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.AdapterView;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -22,6 +23,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.navigation.NavigationBarView;
@@ -41,16 +43,14 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout venueContainer;
     private TextView resultCount;
     private TextView emptyVenues;
-    private Spinner districtFilter;
     private EditText searchInput;
-    private MaterialButton dateButton;
-    private MaterialButton filterToggleButton;
-    private LinearLayout filterDetails;
+    private MaterialButton filterButton;
     private TextView filterSummary;
-    private TextView clearDateButton;
+    private View activeFilters;
     private BookingStore bookingStore;
     private String selectedSportId;
     private String selectedDate;
+    private int selectedDistrictIndex = 0;
 
     // View cho Tab Cá nhân
     private TextView tvProfileName;
@@ -73,17 +73,14 @@ public class MainActivity extends AppCompatActivity {
         venueContainer = findViewById(R.id.venue_container);
         resultCount = findViewById(R.id.result_count);
         emptyVenues = findViewById(R.id.empty_venues);
-        districtFilter = findViewById(R.id.district_filter);
         searchInput = findViewById(R.id.search_venue_input);
-        dateButton = findViewById(R.id.btn_filter_date);
-        clearDateButton = findViewById(R.id.btn_clear_date);
+        filterButton = findViewById(R.id.btn_open_filters);
+        filterSummary = findViewById(R.id.filter_summary);
+        activeFilters = findViewById(R.id.active_filters);
         bookingStore = new BookingStore(this);
         if (savedInstanceState != null) {
             selectedDate = savedInstanceState.getString("SELECTED_DATE");
-            if (selectedDate != null) {
-                dateButton.setText(BookingTime.displayDate(selectedDate));
-                clearDateButton.setVisibility(View.VISIBLE);
-            }
+            selectedDistrictIndex = savedInstanceState.getInt("SELECTED_DISTRICT", 0);
         }
 
         setupNavigation();
@@ -116,7 +113,8 @@ public class MainActivity extends AppCompatActivity {
         if (venueContainer == null) return;
         // Nếu app mở qua ngày mới, bỏ ngày lọc đã qua và cập nhật giờ còn trống.
         if (selectedDate != null && selectedDate.compareTo(BookingTime.today()) < 0) {
-            clearDateFilter();
+            selectedDate = null;
+            renderVenues();
         } else {
             renderVenues();
         }
@@ -126,6 +124,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString("SELECTED_DATE", selectedDate);
+        outState.putInt("SELECTED_DISTRICT", selectedDistrictIndex);
     }
 
     private void setupNavigation() {
@@ -226,17 +225,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupFilters() {
-        filterToggleButton = findViewById(R.id.btn_toggle_filters);
-        filterDetails = findViewById(R.id.filter_details);
-        filterSummary = findViewById(R.id.tv_filter_summary);
-
-        filterToggleButton.setOnClickListener(v -> {
-            boolean filtersAreVisible = filterDetails.getVisibility() == View.VISIBLE;
-            filterDetails.setVisibility(filtersAreVisible ? View.GONE : View.VISIBLE);
-            filterToggleButton.setText(filtersAreVisible
-                    ? R.string.filter_toggle_show : R.string.filter_toggle_hide);
-        });
-
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -244,8 +232,22 @@ public class MainActivity extends AppCompatActivity {
             }
             @Override public void afterTextChanged(Editable s) { }
         });
-        dateButton.setOnClickListener(v -> pickDate());
-        clearDateButton.setOnClickListener(v -> clearDateFilter());
+        filterButton.setOnClickListener(v -> {
+            hideSearchKeyboard();
+            showFilterSheet();
+        });
+        findViewById(R.id.btn_clear_filters).setOnClickListener(v -> {
+            selectedDistrictIndex = 0;
+            selectedDate = null;
+            renderVenues();
+        });
+        searchInput.setOnEditorActionListener((view, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideSearchKeyboard();
+                return true;
+            }
+            return false;
+        });
 
         ChipGroup sportFilters = findViewById(R.id.sport_filters);
         sportFilters.setOnCheckedStateChangeListener((group, checkedIds) -> {
@@ -257,52 +259,16 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 selectedSportId = null;
             }
-            updateFilterSummary();
             renderVenues();
         });
-
-        districtFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateFilterSummary();
-                renderVenues();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                updateFilterSummary();
-                renderVenues();
-            }
-        });
-
-        updateFilterSummary();
-    }
-
-    private void updateFilterSummary() {
-        String sportName = getString(R.string.filter_all_sports);
-        if (SampleData.SPORT_FOOTBALL.equals(selectedSportId)) {
-            sportName = getString(R.string.sport_football);
-        } else if (SampleData.SPORT_BADMINTON.equals(selectedSportId)) {
-            sportName = getString(R.string.sport_badminton);
-        }
-
-        Object selectedDistrict = districtFilter.getSelectedItem();
-        String districtName = selectedDistrict == null
-                ? getString(R.string.filter_all_districts_summary)
-                : selectedDistrict.toString();
-        String dateName = selectedDate == null
-                ? getString(R.string.filter_any_day_summary)
-                : BookingTime.displayDate(selectedDate);
-
-        filterSummary.setText(getString(R.string.filter_summary,
-                sportName, districtName, dateName));
     }
 
     private void renderVenues() {
         venueContainer.removeAllViews();
         String searchText = searchInput.getText().toString().trim().toLowerCase(Locale.ROOT);
-        String selectedDistrict = districtFilter.getSelectedItemPosition() == 0
-                ? null : districtFilter.getSelectedItem().toString();
+        String[] districts = getResources().getStringArray(R.array.district_filters);
+        String selectedDistrict = selectedDistrictIndex == 0
+                ? null : districts[selectedDistrictIndex];
         int visibleCount = 0;
 
         for (Venue venue : SampleData.getVenues()) {
@@ -326,6 +292,7 @@ public class MainActivity extends AppCompatActivity {
         emptyVenues.setText(selectedDate == null
                 ? R.string.empty_venues_without_date : R.string.empty_venues);
         emptyVenues.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
+        updateFilterSummary();
     }
 
     private boolean hasAvailableSlot(Venue venue, String date) {
@@ -340,17 +307,55 @@ public class MainActivity extends AppCompatActivity {
         return false;
     }
 
-    private void pickDate() {
+    private void showFilterSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_venue_filters, null);
+        dialog.setContentView(sheet);
+        Spinner districtInput = sheet.findViewById(R.id.district_filter);
+        MaterialButton dateInput = sheet.findViewById(R.id.btn_filter_date);
+        districtInput.setSelection(selectedDistrictIndex);
+
+        // Giữ lựa chọn tạm. Chỉ nút Áp dụng mới đổi kết quả trên danh sách.
+        final String[] pendingDate = {selectedDate};
+        dateInput.setText(selectedDate == null ? getString(R.string.filter_any_date)
+                : BookingTime.displayDate(selectedDate));
+        dateInput.setOnClickListener(v -> pickFilterDate(dateInput, pendingDate));
+        sheet.findViewById(R.id.btn_clear_date).setOnClickListener(v -> {
+            pendingDate[0] = null;
+            dateInput.setText(R.string.filter_any_date);
+        });
+        sheet.findViewById(R.id.btn_reset_filters).setOnClickListener(v -> {
+            districtInput.setSelection(0);
+            pendingDate[0] = null;
+            dateInput.setText(R.string.filter_any_date);
+        });
+        sheet.findViewById(R.id.btn_apply_filters).setOnClickListener(v -> {
+            selectedDistrictIndex = districtInput.getSelectedItemPosition();
+            selectedDate = pendingDate[0];
+            renderVenues();
+            dialog.dismiss();
+        });
+        sheet.findViewById(R.id.btn_close_filters).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+        // Mở đủ bảng để nút Áp dụng không bị khuất trên điện thoại thấp.
+        dialog.getBehavior().setState(
+                com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+    }
+
+    private void pickFilterDate(MaterialButton dateInput, String[] pendingDate) {
         Calendar today = BookingTime.now();
+        Calendar initial = BookingTime.now();
+        if (pendingDate[0] != null) {
+            initial.set(Integer.parseInt(pendingDate[0].substring(0, 4)),
+                    Integer.parseInt(pendingDate[0].substring(5, 7)) - 1,
+                    Integer.parseInt(pendingDate[0].substring(8, 10)));
+        }
         DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, day) -> {
             Calendar chosen = BookingTime.now();
             chosen.set(year, month, day);
-            selectedDate = BookingTime.toIsoDate(chosen);
-            dateButton.setText(BookingTime.displayDate(selectedDate));
-            clearDateButton.setVisibility(View.VISIBLE);
-            updateFilterSummary();
-            renderVenues();
-        }, today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+            pendingDate[0] = BookingTime.toIsoDate(chosen);
+            dateInput.setText(BookingTime.displayDate(pendingDate[0]));
+        }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH), initial.get(Calendar.DAY_OF_MONTH));
 
         today.set(Calendar.HOUR_OF_DAY, 0);
         today.set(Calendar.MINUTE, 0);
@@ -359,12 +364,28 @@ public class MainActivity extends AppCompatActivity {
         picker.show();
     }
 
-    private void clearDateFilter() {
-        selectedDate = null;
-        dateButton.setText(R.string.filter_any_date);
-        clearDateButton.setVisibility(View.GONE);
-        updateFilterSummary();
-        renderVenues();
+    private void updateFilterSummary() {
+        String summary = "";
+        int count = 0;
+        if (selectedDistrictIndex > 0) {
+            summary = getResources().getStringArray(R.array.district_filters)[selectedDistrictIndex];
+            count++;
+        }
+        if (selectedDate != null) {
+            if (!summary.isEmpty()) summary += " · ";
+            summary += BookingTime.displayDate(selectedDate);
+            count++;
+        }
+        filterSummary.setText(summary);
+        activeFilters.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        filterButton.setText(count == 0 ? getString(R.string.filter_open)
+                : getString(R.string.filter_open_count, count));
+    }
+
+    private void hideSearchKeyboard() {
+        InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+        searchInput.clearFocus();
     }
 
     private void bindVenueCard(View card, Venue venue, Court court) {

@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.sportmatch.app.data.BookingStore;
 import com.sportmatch.app.data.BookingTime;
-import com.google.android.material.button.MaterialButton;
 import com.sportmatch.app.data.CurrentUser;
 import com.sportmatch.app.data.SampleData;
 import com.sportmatch.app.model.Booking;
@@ -33,19 +32,23 @@ import java.util.Locale;
 /** Hiển thị đúng các lịch đã lưu của người dùng demo. */
 public class MyBookingsActivity extends AppCompatActivity {
     private final List<Booking> upcoming = new ArrayList<>();
+    private final List<Booking> ongoing = new ArrayList<>();
     private final List<Booking> past = new ArrayList<>();
     private TextView upcomingTab;
+    private TextView ongoingTab;
     private TextView pastTab;
     private LinearLayout emptyLayout;
     private BookingAdapter adapter;
-    private boolean showingUpcoming = true;
+    private int selectedTab = BookingTime.UPCOMING;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_bookings);
+        UiInsets.apply(this, R.id.my_bookings_root);
         ((ImageButton) findViewById(R.id.btn_back)).setOnClickListener(v -> finish());
         upcomingTab = findViewById(R.id.tab_upcoming);
+        ongoingTab = findViewById(R.id.tab_ongoing);
         pastTab = findViewById(R.id.tab_past);
         emptyLayout = findViewById(R.id.layout_empty_bookings);
 
@@ -53,8 +56,9 @@ public class MyBookingsActivity extends AppCompatActivity {
         list.setLayoutManager(new LinearLayoutManager(this));
         adapter = new BookingAdapter();
         list.setAdapter(adapter);
-        upcomingTab.setOnClickListener(v -> showTab(true));
-        pastTab.setOnClickListener(v -> showTab(false));
+        upcomingTab.setOnClickListener(v -> showTab(BookingTime.UPCOMING));
+        ongoingTab.setOnClickListener(v -> showTab(BookingTime.ONGOING));
+        pastTab.setOnClickListener(v -> showTab(BookingTime.ENDED));
 
         MaterialButton explore = findViewById(R.id.btn_explore_venues);
         explore.setOnClickListener(v -> {
@@ -63,7 +67,10 @@ public class MyBookingsActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
-        showTab(true);
+        if (savedInstanceState != null) {
+            selectedTab = savedInstanceState.getInt("booking_tab", BookingTime.UPCOMING);
+        }
+        showTab(selectedTab);
     }
 
     @Override
@@ -72,8 +79,15 @@ public class MyBookingsActivity extends AppCompatActivity {
         loadBookings();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt("booking_tab", selectedTab);
+        super.onSaveInstanceState(outState);
+    }
+
     private void loadBookings() {
         upcoming.clear();
+        ongoing.clear();
         past.clear();
         BookingStore store = new BookingStore(this);
 
@@ -81,36 +95,55 @@ public class MyBookingsActivity extends AppCompatActivity {
         String currentUserId = CurrentUser.getId(this);
 
         for (Booking booking : store.getBookingsForUser(currentUserId)) {
-            if (BookingTime.hasEnded(booking.getPlayDate(), booking.getStartHour())) {
+            int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
+            if (phase == BookingTime.ENDED) {
                 past.add(booking);
+            } else if (phase == BookingTime.ONGOING) {
+                ongoing.add(booking);
             } else {
                 upcoming.add(booking);
             }
         }
         // Ngày yyyy-MM-dd sắp theo chữ cũng là thứ tự thời gian.
         Collections.sort(upcoming, (a, b) -> bookingKey(a).compareTo(bookingKey(b)));
+        Collections.sort(ongoing, (a, b) -> bookingKey(a).compareTo(bookingKey(b)));
         Collections.sort(past, (a, b) -> bookingKey(b).compareTo(bookingKey(a)));
-        showTab(showingUpcoming);
+        showTab(selectedTab);
     }
 
     private String bookingKey(Booking booking) {
         return booking.getPlayDate() + String.format(Locale.US, "%02d", booking.getStartHour());
     }
 
-    private void showTab(boolean showUpcoming) {
-        showingUpcoming = showUpcoming;
-        upcomingTab.setBackgroundResource(showUpcoming
-                ? R.drawable.bg_tab_selected : R.drawable.bg_tab_unselected);
-        pastTab.setBackgroundResource(showUpcoming
-                ? R.drawable.bg_tab_unselected : R.drawable.bg_tab_selected);
-        upcomingTab.setTextColor(ContextCompat.getColor(this, showUpcoming
-                ? R.color.white : R.color.sportmatch_text_secondary));
-        pastTab.setTextColor(ContextCompat.getColor(this, showUpcoming
-                ? R.color.sportmatch_text_secondary : R.color.white));
+    private void showTab(int tab) {
+        selectedTab = tab;
+        updateTabStyle(upcomingTab, tab == BookingTime.UPCOMING);
+        updateTabStyle(ongoingTab, tab == BookingTime.ONGOING);
+        updateTabStyle(pastTab, tab == BookingTime.ENDED);
+        List<Booking> visibleBookings = upcoming;
+        int emptyTitle = R.string.empty_bookings_upcoming;
+        if (tab == BookingTime.ONGOING) {
+            visibleBookings = ongoing;
+            emptyTitle = R.string.empty_bookings_ongoing;
+        } else if (tab == BookingTime.ENDED) {
+            visibleBookings = past;
+            emptyTitle = R.string.empty_bookings_ended;
+        }
+        ((TextView) findViewById(R.id.tv_empty_booking_title)).setText(emptyTitle);
+        ((TextView) findViewById(R.id.tv_empty_booking_hint))
+                .setText(R.string.empty_bookings_phase_hint);
         if (adapter != null) {
-            adapter.setBookings(showUpcoming ? upcoming : past);
+            adapter.setBookings(visibleBookings);
             emptyLayout.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
         }
+    }
+
+    private void updateTabStyle(TextView tab, boolean selected) {
+        tab.setSelected(selected);
+        tab.setBackgroundResource(selected
+                ? R.drawable.bg_tab_selected : R.drawable.bg_tab_unselected);
+        tab.setTextColor(ContextCompat.getColor(this, selected
+                ? R.color.white : R.color.sportmatch_text_secondary));
     }
 
     private class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.Holder> {
@@ -135,7 +168,8 @@ public class MyBookingsActivity extends AppCompatActivity {
             Booking booking = items.get(position);
             Court court = SampleData.getCourtById(booking.getCourtId());
             Venue venue = court == null ? null : SampleData.getVenueById(court.getVenueId());
-            boolean ended = BookingTime.hasEnded(booking.getPlayDate(), booking.getStartHour());
+            int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
+            boolean ended = phase == BookingTime.ENDED;
 
             holder.venue.setText(venue == null ? "Thông tin sân không còn khả dụng" : venue.getName());
             holder.court.setText(court == null ? "Không tìm thấy sân con" : court.getName());
@@ -149,12 +183,16 @@ public class MyBookingsActivity extends AppCompatActivity {
             String paymentState = getString(Booking.UNPAID.equals(booking.getPaymentStatus())
                     ? R.string.payment_unpaid : R.string.payment_unknown);
             holder.payment.setText(getString(R.string.payment_summary, method, paymentState));
-            holder.status.setText(ended
-                    ? R.string.booking_status_completed : R.string.booking_status_confirmed);
-            holder.status.setBackgroundResource(ended
-                    ? R.drawable.bg_status_completed : R.drawable.bg_status_confirmed);
-            holder.status.setTextColor(ContextCompat.getColor(MyBookingsActivity.this, ended
-                    ? R.color.sportmatch_text_secondary : R.color.sportmatch_accent_dark));
+            holder.status.setText(ended ? R.string.booking_status_completed
+                    : phase == BookingTime.ONGOING ? R.string.booking_status_ongoing
+                    : R.string.booking_status_upcoming);
+            holder.status.setBackgroundResource(ended ? R.drawable.bg_status_completed
+                    : phase == BookingTime.ONGOING ? R.drawable.bg_status_ongoing
+                    : R.drawable.bg_status_confirmed);
+            holder.status.setTextColor(ContextCompat.getColor(MyBookingsActivity.this,
+                    ended ? R.color.sportmatch_text_secondary
+                    : phase == BookingTime.ONGOING ? R.color.sportmatch_badge_pending_text
+                    : R.color.sportmatch_accent_dark));
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(MyBookingsActivity.this, BookingDetailActivity.class);
                 intent.putExtra("BOOKING_ID", booking.getId());

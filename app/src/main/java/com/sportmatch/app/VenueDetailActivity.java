@@ -34,6 +34,7 @@ public class VenueDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_venue_detail);
+        UiInsets.apply(this, R.id.venue_detail_root);
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         venue = SampleData.getVenueById(getIntent().getStringExtra("VENUE_ID"));

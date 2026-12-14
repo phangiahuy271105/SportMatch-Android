@@ -45,6 +45,7 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_select_time_slot);
+        UiInsets.apply(this, R.id.select_time_slot_root);
         ((ImageButton) findViewById(R.id.btn_back)).setOnClickListener(v -> finish());
 
         venue = SampleData.getVenueById(getIntent().getStringExtra("VENUE_ID"));
@@ -69,6 +70,7 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
         todayChip = findViewById(R.id.chip_today);
         tomorrowChip = findViewById(R.id.chip_tomorrow);
         otherDateChip = findViewById(R.id.chip_other_date);
+        findViewById(R.id.btn_choose_another_date).setOnClickListener(v -> showDatePicker());
         todayChip.setOnClickListener(v -> chooseDate(BookingTime.today()));
         tomorrowChip.setOnClickListener(v -> chooseDate(BookingTime.tomorrow()));
         otherDateChip.setOnClickListener(v -> showDatePicker());
@@ -144,6 +146,12 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
     private void showDatePicker() {
         String previousDate = selectedDate;
         Calendar now = BookingTime.now();
+        // Mở lịch tại ngày đang chọn, thay vì luôn quay về hôm nay.
+        if (selectedDate != null) {
+            now.set(Integer.parseInt(selectedDate.substring(0, 4)),
+                    Integer.parseInt(selectedDate.substring(5, 7)) - 1,
+                    Integer.parseInt(selectedDate.substring(8, 10)));
+        }
         DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, day) -> {
             Calendar chosen = BookingTime.now();
             chosen.set(year, month, day);
@@ -157,6 +165,7 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
         firstDay.set(Calendar.HOUR_OF_DAY, 0);
         firstDay.set(Calendar.MINUTE, 0);
         firstDay.set(Calendar.SECOND, 0);
+        firstDay.set(Calendar.MILLISECOND, 0);
         picker.getDatePicker().setMinDate(firstDay.getTimeInMillis());
         picker.setOnCancelListener(dialog -> {
             if (previousDate.equals(BookingTime.today())) todayChip.setChecked(true);
@@ -167,6 +176,7 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
     }
 
     private void showSlots() {
+        int availableCount = 0;
         for (int i = 0; i < slots.size(); i++) {
             final int hour = hours.get(i);
             ViewGroup slot = slots.get(i);
@@ -197,6 +207,7 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
             }
 
             if (!past && !booked) {
+                availableCount++;
                 slot.setOnClickListener(v -> {
                     selectedHour = hour;
                     showSlots();
@@ -205,8 +216,12 @@ public class SelectTimeSlotActivity extends AppCompatActivity {
             slot.setContentDescription(BookingTime.displaySlot(hour) + ", " + status.getText());
         }
 
+        findViewById(R.id.layout_no_slots).setVisibility(
+                availableCount == 0 ? View.VISIBLE : View.GONE);
+
         if (selectedHour < 0) {
-            summary.setText(R.string.slot_summary_default);
+            summary.setText(availableCount == 0
+                    ? R.string.no_slots_title : R.string.slot_summary_default);
         } else {
             summary.setText(BookingTime.displaySlot(selectedHour) + " | "
                     + BookingTime.displayDate(selectedDate));

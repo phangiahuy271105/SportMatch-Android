@@ -38,6 +38,7 @@ public class BookingConfirmActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking_confirm);
+        UiInsets.apply(this, R.id.booking_confirm_root);
         ((ImageButton) findViewById(R.id.btn_back)).setOnClickListener(v -> finish());
 
         venue = SampleData.getVenueById(getIntent().getStringExtra("VENUE_ID"));

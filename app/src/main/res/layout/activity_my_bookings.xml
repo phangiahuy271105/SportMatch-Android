@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MÀN HÌNH 5: LỊCH ĐẶT CỦA TÔI (My Bookings) -->
-<!-- Thiết kế phân biệt lịch sắp tới và đã qua, hỗ trợ trạng thái danh sách trống -->
+<!-- Phân loại theo giờ chơi: sắp tới, đang diễn ra, đã kết thúc. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -46,7 +46,7 @@
     </LinearLayout>
 
     <!-- ========================================== -->
-    <!-- 2. THANH CHỌN TAB LỌC: SẮP TỚI / ĐÃ QUA    -->
+    <!-- 2. THANH CHỌN TAB LỌC THEO GIỜ CHƠI         -->
     <!-- ========================================== -->
     <LinearLayout
         android:id="@+id/layout_booking_tabs"
@@ -63,7 +63,7 @@
         <TextView
             android:id="@+id/tab_upcoming"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tab_selected"
@@ -72,14 +72,27 @@
             android:gravity="center"
             android:text="@string/tab_upcoming"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Tab 2: Đã qua -->
+        <TextView
+            android:id="@+id/tab_ongoing"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_unselected"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/tab_ongoing"
+            android:textColor="@color/sportmatch_text_secondary"
+            android:textSize="13sp" />
+
+        <!-- Tab 3: Đã kết thúc -->
         <TextView
             android:id="@+id/tab_past"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tab_unselected"
@@ -88,7 +101,7 @@
             android:gravity="center"
             android:text="@string/tab_past"
             android:textColor="@color/sportmatch_text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- ĐƯỜNG PHÂN CÁCH NHẸ DƯỚI TAB -->

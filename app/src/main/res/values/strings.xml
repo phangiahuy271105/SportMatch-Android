@@ -19,6 +19,14 @@
     <string name="filter_date_label">Ngày chơi</string>
     <string name="filter_any_date">Chọn ngày chơi</string>
     <string name="filter_clear_date">Xóa</string>
+    <string name="filter_open">Lọc</string>
+    <string name="filter_open_count">Lọc · %1$d</string>
+    <string name="filter_sheet_title">Bộ lọc sân</string>
+    <string name="filter_sheet_hint">Chọn khu vực và ngày, rồi bấm Áp dụng.</string>
+    <string name="filter_available_hint">Chọn ngày để chỉ xem sân còn ít nhất một khung giờ trống.</string>
+    <string name="filter_reset">Xóa lọc</string>
+    <string name="filter_apply">Áp dụng</string>
+    <string name="filter_close">Đóng</string>
     <string name="filter_toggle_show">Bộ lọc</string>
     <string name="filter_toggle_hide">Ẩn bộ lọc</string>
     <string name="filter_summary">%1$s · %2$s · %3$s</string>
@@ -119,9 +127,20 @@
     <!-- Màn 5: Lịch đặt của tôi -->
     <string name="my_bookings_title">Lịch đặt của tôi</string>
     <string name="tab_upcoming">Sắp tới</string>
-    <string name="tab_past">Đã qua</string>
+    <string name="tab_past">Đã kết thúc</string>
+    <string name="tab_ongoing">Đang diễn ra</string>
+    <string name="booking_status_upcoming">Sắp tới</string>
+    <string name="booking_status_ongoing">Đang diễn ra</string>
+    <string name="booking_detail_ongoing_title">KHUNG GIỜ ĐANG DIỄN RA</string>
+    <string name="no_slots_title">Không còn khung giờ trống</string>
+    <string name="no_slots_hint">Các khung giờ của sân con này trong ngày đã qua giờ bắt đầu hoặc đã được đặt. Bạn có thể chọn ngày khác.</string>
+    <string name="choose_another_date">Chọn ngày khác</string>
+    <string name="empty_bookings_upcoming">Chưa có lịch sắp tới</string>
+    <string name="empty_bookings_ongoing">Không có lịch đang diễn ra</string>
+    <string name="empty_bookings_ended">Chưa có lịch đã kết thúc</string>
+    <string name="empty_bookings_phase_hint">Lịch được phân loại theo ngày và giờ chơi. Các lịch mẫu chỉ được lưu trên thiết bị này.</string>
     <string name="booking_status_confirmed">Đã lưu</string>
-    <string name="booking_status_completed">Đã qua giờ</string>
+    <string name="booking_status_completed">Đã kết thúc</string>
     <string name="booking_status_cancelled">Đã hủy</string>
     <string name="empty_bookings_title">Chưa có lịch đặt nào</string>
     <string name="empty_bookings_hint">Bạn chưa có lịch đặt sân nào ở mục này. Hãy tìm sân và lên kèo ngay nhé!</string>

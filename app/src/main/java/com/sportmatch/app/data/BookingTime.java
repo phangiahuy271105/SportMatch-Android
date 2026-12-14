@@ -7,6 +7,9 @@ import java.util.TimeZone;
 
 /** Ngày, giờ và giá dùng chung trên các màn đặt sân. */
 public final class BookingTime {
+    public static final int UPCOMING = 0;
+    public static final int ONGOING = 1;
+    public static final int ENDED = 2;
     private static final TimeZone HCM = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
 
     private BookingTime() { }
@@ -55,6 +58,17 @@ public final class BookingTime {
 
     public static boolean hasEnded(String isoDate, int startHour) {
         return slotTime(isoDate, startHour + 1) <= System.currentTimeMillis();
+    }
+
+    public static int getPhase(String isoDate, int startHour) {
+        return getPhase(isoDate, startHour, System.currentTimeMillis());
+    }
+
+    // Tách thời điểm kiểm tra để thử được cả lúc bắt đầu và kết thúc.
+    static int getPhase(String isoDate, int startHour, long currentTime) {
+        if (currentTime >= slotTime(isoDate, startHour + 1)) return ENDED;
+        if (currentTime >= slotTime(isoDate, startHour)) return ONGOING;
+        return UPCOMING;
     }
 
     private static long slotTime(String isoDate, int hour) {

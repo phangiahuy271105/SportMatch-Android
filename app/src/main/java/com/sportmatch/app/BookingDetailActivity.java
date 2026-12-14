@@ -20,14 +20,17 @@ import com.sportmatch.app.model.Venue;
 
 /** Màn chi tiết đọc lại lịch đã lưu, không nhận giá/ngày giờ từ màn trước. */
 public class BookingDetailActivity extends AppCompatActivity {
+    private Booking booking;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking_detail);
+        UiInsets.apply(this, R.id.booking_detail_root);
         ((ImageButton) findViewById(R.id.btn_back)).setOnClickListener(v -> finish());
 
         BookingStore store = new BookingStore(this);
-        Booking booking = store.getBooking(getIntent().getStringExtra("BOOKING_ID"),
+        booking = store.getBooking(getIntent().getStringExtra("BOOKING_ID"),
                 CurrentUser.getId(this));
         Court court = booking == null ? null : SampleData.getCourtById(booking.getCourtId());
         Venue venue = court == null ? null : SampleData.getVenueById(court.getVenueId());
@@ -37,7 +40,6 @@ public class BookingDetailActivity extends AppCompatActivity {
             return;
         }
 
-        boolean ended = BookingTime.hasEnded(booking.getPlayDate(), booking.getStartHour());
         ((TextView) findViewById(R.id.tv_booking_detail_code)).setText(booking.getId());
         ((TextView) findViewById(R.id.tv_detail_venue_name)).setText(venue.getName());
         ((TextView) findViewById(R.id.tv_detail_venue_address)).setText(venue.getAddress());
@@ -68,17 +70,6 @@ public class BookingDetailActivity extends AppCompatActivity {
                         Booking.UNPAID.equals(booking.getPaymentStatus())
                                 ? R.string.payment_unpaid : R.string.payment_unknown)));
 
-        TextView status = findViewById(R.id.tv_booking_detail_status);
-        status.setText(ended ? R.string.booking_status_completed
-                : R.string.booking_status_confirmed);
-        status.setBackgroundResource(ended
-                ? R.drawable.bg_status_completed : R.drawable.bg_status_confirmed);
-        status.setTextColor(ContextCompat.getColor(this, ended
-                ? R.color.sportmatch_text_secondary : R.color.sportmatch_accent_dark));
-        ((TextView) findViewById(R.id.tv_detail_status_banner_title)).setText(ended
-                ? R.string.booking_detail_past_title
-                : R.string.booking_detail_status_banner_title);
-
         // Các sân là dữ liệu hư cấu nên không có số điện thoại để gọi.
         findViewById(R.id.btn_contact_venue).setVisibility(View.GONE);
         findViewById(R.id.btn_back_to_home).setOnClickListener(v -> {
@@ -87,5 +78,27 @@ public class BookingDetailActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (booking == null) return;
+        int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
+        boolean ended = phase == BookingTime.ENDED;
+        TextView status = findViewById(R.id.tv_booking_detail_status);
+        status.setText(ended ? R.string.booking_status_completed
+                : phase == BookingTime.ONGOING ? R.string.booking_status_ongoing
+                : R.string.booking_status_upcoming);
+        status.setBackgroundResource(ended ? R.drawable.bg_status_completed
+                : phase == BookingTime.ONGOING ? R.drawable.bg_status_ongoing
+                : R.drawable.bg_status_confirmed);
+        status.setTextColor(ContextCompat.getColor(this, ended ? R.color.sportmatch_text_secondary
+                : phase == BookingTime.ONGOING ? R.color.sportmatch_badge_pending_text
+                : R.color.sportmatch_accent_dark));
+        ((TextView) findViewById(R.id.tv_detail_status_banner_title)).setText(ended
+                ? R.string.booking_detail_past_title
+                : phase == BookingTime.ONGOING ? R.string.booking_detail_ongoing_title
+                : R.string.booking_detail_status_banner_title);
     }
 }
