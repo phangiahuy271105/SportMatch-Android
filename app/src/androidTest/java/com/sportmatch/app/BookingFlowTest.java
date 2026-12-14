@@ -169,14 +169,14 @@ public class BookingFlowTest {
             scenario.onActivity(activity -> {
                 boolean confirmed = false;
                 for (View root : WindowInspector.getGlobalWindowViews()) {
-                    View confirm = root.findViewById(android.R.id.button1);
+                    View confirm = root.findViewById(R.id.btn_confirm_cancel_booking);
                     if (confirm != null && confirm.isShown()) {
                         confirm.performClick();
                         confirmed = true;
                         break;
                     }
                 }
-                assertTrue("Nút Hủy lịch đặt phải mở hộp thoại xác nhận", confirmed);
+                assertTrue("Nút Hủy lịch đặt phải mở bảng xác nhận hủy", confirmed);
             });
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             scenario.onActivity(activity -> {

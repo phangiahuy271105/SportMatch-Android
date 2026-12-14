@@ -9,10 +9,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import com.sportmatch.app.data.BookingStore;
 import com.sportmatch.app.data.BookingTime;
@@ -24,6 +26,9 @@ import com.sportmatch.app.model.Venue;
 
 /** Màn chi tiết đọc lại lịch đã lưu, không nhận giá/ngày giờ từ màn trước. */
 public class BookingDetailActivity extends AppCompatActivity {
+    static final String EXTRA_AUTO_OPEN_CREATE_POST = "AUTO_OPEN_CREATE_POST";
+    static final String EXTRA_FIND_PLAYERS_SUBSTITUTE = "FIND_PLAYERS_SUBSTITUTE";
+
     private BookingStore store;
     private Booking booking;
     private Court court;
@@ -88,6 +93,14 @@ public class BookingDetailActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+
+        if (savedInstanceState == null
+                && getIntent().getBooleanExtra(EXTRA_AUTO_OPEN_CREATE_POST, false)
+                && Booking.CONFIRMED.equals(booking.getStatus())
+                && BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour())
+                        == BookingTime.UPCOMING) {
+            openCreatePost(getIntent().getBooleanExtra(EXTRA_FIND_PLAYERS_SUBSTITUTE, false));
+        }
     }
 
     @Override
@@ -101,19 +114,21 @@ public class BookingDetailActivity extends AppCompatActivity {
 
     private void confirmCancelBooking() {
         if (booking == null) return;
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.cancel_booking_dialog_title)
-                .setMessage(R.string.cancel_booking_dialog_message)
-                .setNegativeButton(R.string.cancel_booking_keep, null)
-                .setPositiveButton(R.string.cancel_booking_confirm, (dialog, which) -> {
-                    boolean cancelled = store.cancel(booking.getId(), CurrentUser.getId(this));
-                    Booking latest = store.getBooking(booking.getId(), CurrentUser.getId(this));
-                    if (latest != null) booking = latest;
-                    updateStatusUi();
-                    Toast.makeText(this, cancelled ? R.string.cancel_booking_success
-                            : R.string.cancel_booking_failed, Toast.LENGTH_SHORT).show();
-                })
-                .show();
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_cancel_booking, null);
+        dialog.setContentView(sheet);
+        sheet.findViewById(R.id.btn_keep_booking).setOnClickListener(v -> dialog.dismiss());
+        sheet.findViewById(R.id.btn_confirm_cancel_booking).setOnClickListener(v -> {
+            boolean cancelled = store.cancel(booking.getId(), CurrentUser.getId(this));
+            Booking latest = store.getBooking(booking.getId(), CurrentUser.getId(this));
+            if (latest != null) booking = latest;
+            updateStatusUi();
+            dialog.dismiss();
+            Toast.makeText(this, cancelled ? R.string.cancel_booking_success
+                    : R.string.cancel_booking_failed, Toast.LENGTH_SHORT).show();
+        });
+        dialog.show();
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
     }
 
     private void updateStatusUi() {
@@ -163,14 +178,20 @@ public class BookingDetailActivity extends AppCompatActivity {
 
     private void showFindPlayersChooser() {
         if (booking == null || court == null || venue == null) return;
-        CharSequence[] options = {
-                getString(R.string.find_players_option_teammate),
-                getString(R.string.find_players_option_substitute)
-        };
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.find_players_dialog_title)
-                .setItems(options, (dialog, which) -> openCreatePost(which == 1))
-                .show();
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_find_players, null);
+        dialog.setContentView(sheet);
+        sheet.findViewById(R.id.btn_close_find_players).setOnClickListener(v -> dialog.dismiss());
+        sheet.findViewById(R.id.card_option_teammate).setOnClickListener(v -> {
+            dialog.dismiss();
+            openCreatePost(false);
+        });
+        sheet.findViewById(R.id.card_option_substitute).setOnClickListener(v -> {
+            dialog.dismiss();
+            openCreatePost(true);
+        });
+        dialog.show();
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
     }
 
     private void openCreatePost(boolean substitute) {

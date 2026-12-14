@@ -19,9 +19,9 @@ Giao diện 6 màn vẫn dùng Java + XML Views theo bố cục Antigravity. Mà
 | `res/layout/bottom_sheet_venue_filters.xml` | Bảng lọc mở từ dưới màn hình, chứa khu vực/ngày và nút Áp dụng/Xóa lọc. Không thêm thư viện mới. |
 | `VenueDetailActivity.java` | Đọc đúng địa điểm, cho chọn sân con, truyền `VENUE_ID`, `COURT_ID` và ngày đã chọn. |
 | `SelectTimeSlotActivity.java` | Chọn ngày và một giờ; hiện giờ đã qua hoặc đã có lịch, báo khi ngày kín lịch và có nút Chọn ngày khác. |
-| `BookingConfirmActivity.java` | Kiểm tra tên, điện thoại, trùng giờ rồi lưu booking. |
+| `BookingConfirmActivity.java` | Kiểm tra tên, điện thoại, trùng giờ rồi lưu booking; hỗ trợ tùy chọn bật sẵn chuyển tiếp sang đăng bài tìm đồng đội / người đá phụ sau khi lưu. |
 | `MyBookingsActivity.java` | Đọc lịch theo người hiện tại; chia 3 nhóm “Sắp tới”, “Đang diễn ra”, “Đã kết thúc” và giữ tab khi xoay máy. |
-| `BookingDetailActivity.java` | Đọc lại booking đã lưu bằng `BOOKING_ID`; cập nhật nhãn trạng thái theo giờ chơi trong `onResume()`, hỗ trợ hủy lịch sắp tới và mở nhanh màn đăng bài tìm đồng đội / người đá phụ. |
+| `BookingDetailActivity.java` | Đọc lại booking đã lưu bằng `BOOKING_ID`; cập nhật nhãn trạng thái theo giờ chơi trong `onResume()`, dùng Material 3 Bottom Sheet để hủy lịch sắp tới (`bottom_sheet_cancel_booking.xml`) và mở nhanh màn đăng bài tìm đồng đội / người đá phụ (`bottom_sheet_find_players.xml`). |
 
 ## Quy tắc hiện có
 
@@ -46,7 +46,7 @@ Giao diện 6 màn vẫn dùng Java + XML Views theo bố cục Antigravity. Mà
 5. Bấm lưu khi tên/điện thoại còn trống: app báo lỗi tại ô nhập.
 6. Nhập tên và số điện thoại mẫu hợp lệ, lưu lịch, xem chi tiết.
 7. Đóng rồi mở lại app; vào Cá nhân → Lịch đặt của tôi. Kiểm tra đủ 3 tab **Sắp tới / Đang diễn ra / Đã kết thúc** và xoay máy giữ đúng tab đang chọn.
-8. Mở lại cùng sân con, ngày và giờ: ô đó hiện “Hết chỗ”. Cùng giờ ở sân con khác vẫn có thể chọn. Thử vào Chi tiết lịch sắp tới → bấm **Tìm đồng đội / người đá phụ** để kiểm tra hộp thoại chọn 2 mục đích và tự điền sẵn sang `CreatePostActivity`; hoặc bấm **Hủy lịch đặt** → xác nhận, kiểm tra lịch chuyển sang **Đã hủy** ở mục **Đã kết thúc** và khung giờ cũ trống trở lại.
+8. Mở lại cùng sân con, ngày và giờ: ô đó hiện “Hết chỗ”. Cùng giờ ở sân con khác vẫn có thể chọn. Thử bật công tắc **Đăng bài tìm đồng đội / người đá phụ sau khi lưu lịch** ở màn Xác nhận, hoặc vào Chi tiết lịch sắp tới → bấm **Tìm đồng đội / người đá phụ** để kiểm tra Material 3 Bottom Sheet chọn 2 mục đích và tự điền sẵn sang `CreatePostActivity`; bấm **Hủy lịch đặt** → xác nhận trên Bottom Sheet, kiểm tra lịch chuyển sang **Đã hủy** ở mục **Đã kết thúc** và khung giờ cũ trống trở lại.
 
 Kiểm thử tự động: `BookingTimeTest` kiểm tra ranh giới bắt đầu/kết thúc và mốc nửa đêm; `BookingFlowTest` và `BookingPaymentTest` chạy trên emulator để kiểm tra khôi phục lựa chọn, ngày kín lịch, 3 nhóm lịch, hủy lịch sắp tới, liên kết điền sẵn sang đăng bài tìm người và thông tin thanh toán tại sân.
 

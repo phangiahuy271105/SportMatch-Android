@@ -2,6 +2,7 @@ package com.sportmatch.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -10,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.sportmatch.app.data.BookingStore;
 import com.sportmatch.app.data.BookingTime;
 import com.sportmatch.app.data.CurrentUser;
@@ -33,6 +36,8 @@ public class BookingConfirmActivity extends AppCompatActivity {
     private EditText nameInput;
     private EditText phoneInput;
     private EditText noteInput;
+    private MaterialSwitch findPlayersSwitch;
+    private ChipGroup findPlayersModeGroup;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +72,10 @@ public class BookingConfirmActivity extends AppCompatActivity {
         nameInput = findViewById(R.id.edt_customer_name);
         phoneInput = findViewById(R.id.edt_customer_phone);
         noteInput = findViewById(R.id.edt_booking_note);
+        findPlayersSwitch = findViewById(R.id.switch_find_players);
+        findPlayersModeGroup = findViewById(R.id.chip_group_find_players_mode);
+        findPlayersSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                findPlayersModeGroup.setVisibility(isChecked ? View.VISIBLE : View.GONE));
         // Tự động điền thông tin nếu tài khoản đã đăng nhập
         SharedPrefManager pref = SharedPrefManager.getInstance(this);
         if (pref.isLoggedIn()) {
@@ -122,6 +131,11 @@ public class BookingConfirmActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.booking_saved_message, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, BookingDetailActivity.class);
         intent.putExtra("BOOKING_ID", booking.getId());
+        if (findPlayersSwitch.isChecked()) {
+            intent.putExtra(BookingDetailActivity.EXTRA_AUTO_OPEN_CREATE_POST, true);
+            intent.putExtra(BookingDetailActivity.EXTRA_FIND_PLAYERS_SUBSTITUTE,
+                    findPlayersModeGroup.getCheckedChipId() == R.id.chip_mode_substitute);
+        }
         startActivity(intent);
         finish();
     }

@@ -175,6 +175,11 @@
     <string name="find_players_option_substitute">Tìm người đá phụ / đánh phụ</string>
     <string name="find_players_desc_teammate">Đã đặt sẵn sân (mã %1$s). Cần tìm thêm đồng đội ghép kèo giao lưu!</string>
     <string name="find_players_desc_substitute">Đã đặt sẵn sân (mã %1$s). Thiếu người, cần tìm thêm người đá phụ / đánh phụ cho đủ đội!</string>
+    <string name="find_players_sheet_subtitle">Thông tin sân, khung giờ và số điện thoại sẽ được điền sẵn sang màn đăng bài.</string>
+    <string name="find_players_option_teammate_desc">Gợi ý đủ số người theo sân con để ghép kèo giao lưu.</string>
+    <string name="find_players_option_substitute_desc">Thiếu 1–2 người cho đủ đội, đăng nhanh tìm người bổ sung.</string>
+    <string name="confirm_find_players_toggle">Đăng bài tìm đồng đội / người đá phụ sau khi lưu lịch</string>
+    <string name="confirm_find_players_hint">Bật để chuyển nhanh sang màn tạo bài với đầy đủ thông tin sân và giờ vừa đặt.</string>
 
 
     <!-- Giữ chỗ cho các tab khác -->
