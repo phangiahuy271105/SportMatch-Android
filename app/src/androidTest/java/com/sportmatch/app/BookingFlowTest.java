@@ -145,6 +145,53 @@ public class BookingFlowTest {
             scenario.onActivity(activity -> {
                 TextView status = activity.findViewById(R.id.tv_booking_detail_status);
                 assertEquals(activity.getString(R.string.booking_status_ongoing), status.getText().toString());
+                assertEquals(View.GONE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void cancelUpcomingBookingReleasesSlotAndMovesToEndedTab() {
+        saveBooking("TEST_CANCEL", "2099-02-01", 6);
+        assertTrue(store.isSlotBooked("court_1_1", "2099-02-01", 6));
+
+        Intent detail = new Intent(context, BookingDetailActivity.class).putExtra("BOOKING_ID", "TEST_CANCEL");
+        try (ActivityScenario<BookingDetailActivity> scenario = ActivityScenario.launch(detail)) {
+            scenario.onActivity(activity -> {
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+                activity.findViewById(R.id.btn_cancel_booking).performClick();
+            });
+            scenario.onActivity(activity -> {
+                boolean confirmed = false;
+                for (View root : WindowInspector.getGlobalWindowViews()) {
+                    View confirm = root.findViewById(android.R.id.button1);
+                    if (confirm != null && confirm.isShown()) {
+                        confirm.performClick();
+                        confirmed = true;
+                        break;
+                    }
+                }
+                assertTrue("Nút Hủy lịch đặt phải mở hộp thoại xác nhận", confirmed);
+            });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            scenario.onActivity(activity -> {
+                TextView status = activity.findViewById(R.id.tv_booking_detail_status);
+                assertEquals(activity.getString(R.string.booking_status_cancelled), status.getText().toString());
+                assertEquals(View.GONE, activity.findViewById(R.id.btn_cancel_booking).getVisibility());
+            });
+        }
+
+        assertFalse(store.isSlotBooked("court_1_1", "2099-02-01", 6));
+        Calendar now = BookingTime.now();
+        saveBooking("TEST_ONGOING_NO_CANCEL", BookingTime.toIsoDate(now), now.get(Calendar.HOUR_OF_DAY));
+        assertFalse(store.cancel("TEST_ONGOING_NO_CANCEL", CurrentUser.getId(context)));
+
+        try (ActivityScenario<MyBookingsActivity> scenario = ActivityScenario.launch(MyBookingsActivity.class)) {
+            scenario.onActivity(activity -> {
+                RecyclerView list = activity.findViewById(R.id.rv_bookings);
+                assertEquals(0, list.getAdapter().getItemCount());
+                activity.findViewById(R.id.tab_past).performClick();
+                assertEquals(1, list.getAdapter().getItemCount());
             });
         }
     }

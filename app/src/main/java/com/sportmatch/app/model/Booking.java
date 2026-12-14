@@ -2,6 +2,7 @@ package com.sportmatch.app.model;
 
 public final class Booking {
     public static final String CONFIRMED = "CONFIRMED";
+    public static final String CANCELLED = "CANCELLED";
     public static final String PAY_AT_VENUE = "PAY_AT_VENUE";
     public static final String PAYMENT_NOT_SELECTED = "NOT_SELECTED";
     public static final String UNPAID = "UNPAID";

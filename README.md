@@ -20,7 +20,7 @@ Xem [hướng dẫn thử luồng sân](docs/UI_HANDOVER_GUIDE.md) và [hướng
 - Lịch, tài khoản và bài tìm người lưu trên thiết bị. Chưa đồng bộ giữa các điện thoại hoặc gửi lịch tới chủ sân.
 - “Đã lưu” chỉ xác nhận lưu trong app. Chống trùng giờ hiện áp dụng trên một thiết bị, chưa xử lý đặt đồng thời qua server.
 - Tài khoản và khôi phục mật khẩu hiện là luồng cục bộ, chưa có xác minh email/OTP hay phân quyền tại server. Không dùng thông tin hoặc mật khẩu thật để thử.
-- Chưa có đặt cọc, thanh toán online, xác nhận đã thu tiền hoặc hủy lịch.
+- Chưa có đặt cọc, thanh toán online hoặc xác nhận đã thu tiền (hỗ trợ hủy lịch sắp tới ngay trên thiết bị).
 
 ## Làm việc nhóm
 

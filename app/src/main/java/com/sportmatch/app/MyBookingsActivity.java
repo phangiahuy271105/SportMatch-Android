@@ -95,6 +95,10 @@ public class MyBookingsActivity extends AppCompatActivity {
         String currentUserId = CurrentUser.getId(this);
 
         for (Booking booking : store.getBookingsForUser(currentUserId)) {
+            if (Booking.CANCELLED.equals(booking.getStatus())) {
+                past.add(booking);
+                continue;
+            }
             int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
             if (phase == BookingTime.ENDED) {
                 past.add(booking);
@@ -168,6 +172,7 @@ public class MyBookingsActivity extends AppCompatActivity {
             Booking booking = items.get(position);
             Court court = SampleData.getCourtById(booking.getCourtId());
             Venue venue = court == null ? null : SampleData.getVenueById(court.getVenueId());
+            boolean cancelled = Booking.CANCELLED.equals(booking.getStatus());
             int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
             boolean ended = phase == BookingTime.ENDED;
 
@@ -183,16 +188,23 @@ public class MyBookingsActivity extends AppCompatActivity {
             String paymentState = getString(Booking.UNPAID.equals(booking.getPaymentStatus())
                     ? R.string.payment_unpaid : R.string.payment_unknown);
             holder.payment.setText(getString(R.string.payment_summary, method, paymentState));
-            holder.status.setText(ended ? R.string.booking_status_completed
-                    : phase == BookingTime.ONGOING ? R.string.booking_status_ongoing
-                    : R.string.booking_status_upcoming);
-            holder.status.setBackgroundResource(ended ? R.drawable.bg_status_completed
-                    : phase == BookingTime.ONGOING ? R.drawable.bg_status_ongoing
-                    : R.drawable.bg_status_confirmed);
-            holder.status.setTextColor(ContextCompat.getColor(MyBookingsActivity.this,
-                    ended ? R.color.sportmatch_text_secondary
-                    : phase == BookingTime.ONGOING ? R.color.sportmatch_badge_pending_text
-                    : R.color.sportmatch_accent_dark));
+            if (cancelled) {
+                holder.status.setText(R.string.booking_status_cancelled);
+                holder.status.setBackgroundResource(R.drawable.bg_status_cancelled);
+                holder.status.setTextColor(ContextCompat.getColor(
+                        MyBookingsActivity.this, R.color.sportmatch_error));
+            } else {
+                holder.status.setText(ended ? R.string.booking_status_completed
+                        : phase == BookingTime.ONGOING ? R.string.booking_status_ongoing
+                        : R.string.booking_status_upcoming);
+                holder.status.setBackgroundResource(ended ? R.drawable.bg_status_completed
+                        : phase == BookingTime.ONGOING ? R.drawable.bg_status_ongoing
+                        : R.drawable.bg_status_confirmed);
+                holder.status.setTextColor(ContextCompat.getColor(MyBookingsActivity.this,
+                        ended ? R.color.sportmatch_text_secondary
+                        : phase == BookingTime.ONGOING ? R.color.sportmatch_badge_pending_text
+                        : R.color.sportmatch_accent_dark));
+            }
             holder.itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(MyBookingsActivity.this, BookingDetailActivity.class);
                 intent.putExtra("BOOKING_ID", booking.getId());

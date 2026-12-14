@@ -152,6 +152,7 @@
     <string name="booking_detail_title">Chi tiết lịch đặt</string>
     <string name="booking_detail_status_banner_title">ĐÃ LƯU LỊCH ĐẶT</string>
     <string name="booking_detail_past_title">LỊCH ĐẶT ĐÃ QUA GIỜ</string>
+    <string name="booking_detail_cancelled_title">LỊCH ĐẶT ĐÃ HỦY</string>
     <string name="booking_detail_status_banner_desc">Xem lại thông tin sân, giờ chơi và thanh toán bên dưới.</string>
     <string name="booking_detail_code_label">MÃ LỊCH ĐẶT</string>
     <string name="booking_detail_venue_info_title">Thông tin sân</string>
@@ -161,6 +162,13 @@
     <string name="booking_detail_status_label">Trạng thái:</string>
     <string name="btn_back_to_home">Về trang chủ tìm sân</string>
     <string name="btn_contact_venue">Gọi điện cho sân</string>
+    <string name="btn_cancel_booking">Hủy lịch đặt</string>
+    <string name="cancel_booking_dialog_title">Xác nhận hủy lịch đặt</string>
+    <string name="cancel_booking_dialog_message">Bạn có chắc muốn hủy lịch này không? Khung giờ sẽ được mở trống trở lại trên thiết bị.</string>
+    <string name="cancel_booking_confirm">Đồng ý hủy</string>
+    <string name="cancel_booking_keep">Giữ lịch</string>
+    <string name="cancel_booking_success">Đã hủy lịch đặt và mở lại khung giờ trống</string>
+    <string name="cancel_booking_failed">Không thể hủy lịch này (lịch đã bắt đầu hoặc đã hủy)</string>
 
 
     <!-- Giữ chỗ cho các tab khác -->

@@ -1,14 +1,18 @@
 package com.sportmatch.app;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.sportmatch.app.data.BookingStore;
 import com.sportmatch.app.data.BookingTime;
@@ -20,6 +24,7 @@ import com.sportmatch.app.model.Venue;
 
 /** Màn chi tiết đọc lại lịch đã lưu, không nhận giá/ngày giờ từ màn trước. */
 public class BookingDetailActivity extends AppCompatActivity {
+    private BookingStore store;
     private Booking booking;
 
     @Override
@@ -29,7 +34,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         UiInsets.apply(this, R.id.booking_detail_root);
         ((ImageButton) findViewById(R.id.btn_back)).setOnClickListener(v -> finish());
 
-        BookingStore store = new BookingStore(this);
+        store = new BookingStore(this);
         booking = store.getBooking(getIntent().getStringExtra("BOOKING_ID"),
                 CurrentUser.getId(this));
         Court court = booking == null ? null : SampleData.getCourtById(booking.getCourtId());
@@ -72,6 +77,7 @@ public class BookingDetailActivity extends AppCompatActivity {
 
         // Các sân là dữ liệu hư cấu nên không có số điện thoại để gọi.
         findViewById(R.id.btn_contact_venue).setVisibility(View.GONE);
+        findViewById(R.id.btn_cancel_booking).setOnClickListener(v -> confirmCancelBooking());
         findViewById(R.id.btn_back_to_home).setOnClickListener(v -> {
             Intent intent = new Intent(this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -84,9 +90,52 @@ public class BookingDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (booking == null) return;
+        Booking latest = store.getBooking(booking.getId(), CurrentUser.getId(this));
+        if (latest != null) booking = latest;
+        updateStatusUi();
+    }
+
+    private void confirmCancelBooking() {
+        if (booking == null) return;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.cancel_booking_dialog_title)
+                .setMessage(R.string.cancel_booking_dialog_message)
+                .setNegativeButton(R.string.cancel_booking_keep, null)
+                .setPositiveButton(R.string.cancel_booking_confirm, (dialog, which) -> {
+                    boolean cancelled = store.cancel(booking.getId(), CurrentUser.getId(this));
+                    Booking latest = store.getBooking(booking.getId(), CurrentUser.getId(this));
+                    if (latest != null) booking = latest;
+                    updateStatusUi();
+                    Toast.makeText(this, cancelled ? R.string.cancel_booking_success
+                            : R.string.cancel_booking_failed, Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void updateStatusUi() {
+        boolean cancelled = Booking.CANCELLED.equals(booking.getStatus());
         int phase = BookingTime.getPhase(booking.getPlayDate(), booking.getStartHour());
         boolean ended = phase == BookingTime.ENDED;
         TextView status = findViewById(R.id.tv_booking_detail_status);
+        TextView bannerTitle = findViewById(R.id.tv_detail_status_banner_title);
+        ImageView bannerIcon = findViewById(R.id.iv_detail_status_icon);
+        View cancelButton = findViewById(R.id.btn_cancel_booking);
+
+        if (cancelled) {
+            status.setText(R.string.booking_status_cancelled);
+            status.setBackgroundResource(R.drawable.bg_status_cancelled);
+            status.setTextColor(ContextCompat.getColor(this, R.color.sportmatch_error));
+            bannerTitle.setText(R.string.booking_detail_cancelled_title);
+            bannerTitle.setTextColor(ContextCompat.getColor(this, R.color.sportmatch_error));
+            ImageViewCompat.setImageTintList(bannerIcon,
+                    ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sportmatch_error)));
+            cancelButton.setVisibility(View.GONE);
+            return;
+        }
+
+        ImageViewCompat.setImageTintList(bannerIcon,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.sportmatch_accent)));
+
         status.setText(ended ? R.string.booking_status_completed
                 : phase == BookingTime.ONGOING ? R.string.booking_status_ongoing
                 : R.string.booking_status_upcoming);
@@ -96,9 +145,11 @@ public class BookingDetailActivity extends AppCompatActivity {
         status.setTextColor(ContextCompat.getColor(this, ended ? R.color.sportmatch_text_secondary
                 : phase == BookingTime.ONGOING ? R.color.sportmatch_badge_pending_text
                 : R.color.sportmatch_accent_dark));
-        ((TextView) findViewById(R.id.tv_detail_status_banner_title)).setText(ended
+        bannerTitle.setText(ended
                 ? R.string.booking_detail_past_title
                 : phase == BookingTime.ONGOING ? R.string.booking_detail_ongoing_title
                 : R.string.booking_detail_status_banner_title);
+        bannerTitle.setTextColor(ContextCompat.getColor(this, R.color.sportmatch_accent));
+        cancelButton.setVisibility(phase == BookingTime.UPCOMING ? View.VISIBLE : View.GONE);
     }
 }

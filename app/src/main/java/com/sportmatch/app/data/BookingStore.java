@@ -75,6 +75,30 @@ public final class BookingStore {
         return preferences.edit().putString(KEY_BOOKINGS, array.toString()).commit();
     }
 
+    public boolean cancel(String bookingId, String userId) {
+        if (bookingId == null || userId == null) return false;
+        JSONArray array = readArray();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.optJSONObject(i);
+            if (item == null) continue;
+            if (!bookingId.equals(item.optString("id"))
+                    || !userId.equals(item.optString("userId"))) {
+                continue;
+            }
+            if (!Booking.CONFIRMED.equals(item.optString("status"))) return false;
+            if (BookingTime.hasStarted(item.optString("playDate"), item.optInt("startHour"))) {
+                return false;
+            }
+            try {
+                item.put("status", Booking.CANCELLED);
+                return preferences.edit().putString(KEY_BOOKINGS, array.toString()).commit();
+            } catch (JSONException e) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     private List<Booking> readAll() {
         List<Booking> result = new ArrayList<>();
         JSONArray array = readArray();
